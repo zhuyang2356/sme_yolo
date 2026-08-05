@@ -1,0 +1,3029 @@
+[
+    [
+        {
+            "type": "title",
+            "content": {
+                "title_content": [
+                    {
+                        "type": "text",
+                        "content": "SME-YOLO: A REAL-TIME DETECTOR FOR TINY DEFECT DETECTION ON PCB SURFACES "
+                    }
+                ],
+                "level": 1
+            },
+            "bbox": [
+                140,
+                119,
+                854,
+                165
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "Meng Han "
+                    }
+                ]
+            },
+            "bbox": [
+                462,
+                231,
+                539,
+                244
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "International School of Technology "
+                    }
+                ]
+            },
+            "bbox": [
+                382,
+                244,
+                614,
+                258
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "Henan University "
+                    }
+                ]
+            },
+            "bbox": [
+                439,
+                258,
+                557,
+                272
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "Zhengzhou, Henan ,China "
+                    }
+                ]
+            },
+            "bbox": [
+                411,
+                273,
+                584,
+                286
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "2124030172@henu.edu.cn"
+                    }
+                ]
+            },
+            "bbox": [
+                403,
+                287,
+                593,
+                297
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "January 19, 2026 "
+                    }
+                ]
+            },
+            "bbox": [
+                439,
+                335,
+                555,
+                349
+            ]
+        },
+        {
+            "type": "title",
+            "content": {
+                "title_content": [
+                    {
+                        "type": "text",
+                        "content": "ABSTRACT "
+                    }
+                ],
+                "level": 1
+            },
+            "bbox": [
+                449,
+                369,
+                545,
+                383
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "Surface defects on Printed Circuit Boards (PCBs) directly compromise product reliability and safety. However, achieving high-precision detection is challenging because PCB defects are typically characterized by tiny sizes, high texture similarity, and uneven scale distributions. To address these challenges, this paper proposes a novel framework based on YOLOv11n, named SME-YOLO (Smalltarget Multi-scale Enhanced YOLO). First, we employ the Normalized Wasserstein Distance Loss (NWDLoss). This metric effectively mitigates the sensitivity of Intersection over Union (IoU) to positional deviations in tiny objects. Second, the original upsampling module is replaced by the Efficient Upsampling Convolution Block (EUCB). By utilizing multi-scale convolutions, the EUCB gradually recovers spatial resolution and enhances the preservation of edge and texture details for tiny defects. Finally, this paper proposes the Multi-Scale Focused Attention (MSFA) module. Tailored to the specific spatial distribution of PCB defects, this module adaptively strengthens perception within key scale intervals, achieving efficient fusion of local fine-grained features and global context information. Experimental results on the PKU-PCB dataset demonstrate that SME-YOLO achieves state-of-the-art performance. Specifically, compared to the baseline YOLOv11n, SME-YOLO improves mAP by 2.2% and Precision by 4%, validating the effectiveness of the proposed method. "
+                    }
+                ]
+            },
+            "bbox": [
+                169,
+                398,
+                823,
+                607
+            ]
+        },
+        {
+            "type": "title",
+            "content": {
+                "title_content": [
+                    {
+                        "type": "text",
+                        "content": "1 Introduction "
+                    }
+                ],
+                "level": 1
+            },
+            "bbox": [
+                112,
+                628,
+                253,
+                645
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "As the core carrier of electronic devices, the Printed Circuit Board (PCB) plays a critical role in product reliability and safety[1, 2, 3]. Surface defects on PCBs directly threaten the functionality of the entire system[4]. In high-sensitivity fields such as transportation, aerospace, and healthcare, electrical anomalies caused by PCB defects can lead to system failures[5], potentially resulting in service interruptions, financial losses[4], or even casualties. Economically, missed detections before factory shipment often trigger large-scale product recalls, causing substantial consequential damages. With the continuous rise in global electrification and informatization, the demand for PCBs shows a long-term growth trend. Therefore, developing efficient and accurate methods for PCB surface defect detection is of significant theoretical and practical importance. "
+                    }
+                ]
+            },
+            "bbox": [
+                109,
+                662,
+                883,
+                775
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "Early PCB defect detection relied on manual visual inspection[6]. This approach is not only expensive and inefficient but also highly susceptible to external factors such as subjectivity, environmental conditions[7], and employee fatigue. Consequently, manual inspection struggles to meet the precision and efficiency demands of the electronics manufacturing industry[8]. With the rapid development of computer vision, object detection technologies based on deep learning have gradually replaced manual inspection due to their low cost, high efficiency, and automation capabilities. Among them, the YOLO (You Only Look Once) series has become a mainstream choice in industrial inspection for its excellent balance between detection speed and accuracy[9, 10, 11]. "
+                    }
+                ]
+            },
+            "bbox": [
+                109,
+                779,
+                883,
+                878
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "Although YOLO models perform excellently in general object detection tasks, directly applying them to PCB surface defect detection faces several challenges: (1) Difficulty in detecting tiny objects: Most defects on PCB surfaces are spatially minute compared to the entire board, typically occupying only 0.1% of the total area in high-resolution images. These features are easily lost during downsampling and feature fusion. (2) High similarity in local textures: The local structures of PCBs are highly repetitive, making it difficult for models to distinguish between normal structures and defects. (3) Uneven multi-scale distribution: Different types of defects (e.g., pinholes, scratches, block contamination) exhibit significant unevenness in spatial scales, requiring detectors to possess stronger multi-scale adaptability. "
+                    }
+                ]
+            },
+            "bbox": [
+                109,
+                882,
+                883,
+                912
+            ]
+        },
+        {
+            "type": "page_aside_text",
+            "content": {
+                "page_aside_text_content": [
+                    {
+                        "type": "text",
+                        "content": "arXiv:2601.11402v1 [cs.CV] 16 Jan 2026 "
+                    }
+                ]
+            },
+            "bbox": [
+                22,
+                277,
+                57,
+                717
+            ]
+        }
+    ],
+    [
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": []
+            },
+            "bbox": [
+                109,
+                90,
+                883,
+                161
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "Existing improvements to YOLO for PCB defect detection have optimized feature enhancement, attention mechanisms, and multi-scale fusion. However, these methods share common limitations: (1) Sensitivity of IoU-based loss functions: These functions are highly sensitive to positional deviations in tiny objects, leading to insufficient localization precision for minute defects. (2) Limitations of common upsampling: Standard upsampling methods have limited capacity to express fine-grained textures when recovering spatial resolution, often smoothing or diluting boundary information of tiny objects. (3) Lack of optimization in attention mechanisms: Current attention mechanisms are not optimized for the specific scale distribution of PCB defects. While they improve multi-scale adaptability, they waste computational power on non-critical scales and fail to extract sufficient features at the critical tiny scales. "
+                    }
+                ]
+            },
+            "bbox": [
+                109,
+                167,
+                883,
+                279
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "To address these issues, this paper proposes a lightweight and high-precision detection model named SME-YOLO (Small-target Multi-scale Enhanced YOLO), based on the YOLOv11n architecture. The main contributions are as follows: "
+                    }
+                ]
+            },
+            "bbox": [
+                109,
+                284,
+                883,
+                325
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "1)Introduction of Normalized Wasserstein Distance Loss (NWDLoss). The bounding box loss function is replaced with NWDLoss[12]. Bounding boxes are modeled as 2D Gaussian distributions, and the Normalized Wasserstein Distance is used to measure the similarity between predicted and ground-truth boxes. This approach effectively mitigates the sensitivity of IoU to positional deviations in tiny objects, improving localization precision. "
+                    }
+                ]
+            },
+            "bbox": [
+                111,
+                342,
+                883,
+                398
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "2)Optimization of upsampling with EUCB. The Efficient Upsampling Convolution Block (EUCB)[13] replaces the original upsampling module. By employing multi-scale convolutions, EUCB gradually recovers the spatial resolution of feature maps, enhancing the retention of edge and texture details for tiny objects. "
+                    }
+                ]
+            },
+            "bbox": [
+                111,
+                414,
+                883,
+                457
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "3)Enhancement of multi-scale feature extraction with MSFA. The Multi-Scale Focused Attention (MSFA) module replaces the C3k2 structure in the backbone network. This module reconstructs the convolution kernel configuration based on the scale distribution characteristics of PCB defects. It utilizes dual same-scale branches for implicit integration and removes redundant large kernels to reduce computational overhead, achieving an effective balance between multi-scale perception and computational efficiency. "
+                    }
+                ]
+            },
+            "bbox": [
+                111,
+                472,
+                883,
+                542
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "Experiments on the PKU-Market-PCB dataset[14], curated by the Intelligent Robot Open Laboratory of Peking University, demonstrate that the proposed method achieves 97.0% mAP with a low parameter count. This represents a 2.2% improvement over the baseline YOLOv11n, validating the effectiveness of the proposed improvements. "
+                    }
+                ]
+            },
+            "bbox": [
+                111,
+                547,
+                883,
+                590
+            ]
+        },
+        {
+            "type": "title",
+            "content": {
+                "title_content": [
+                    {
+                        "type": "text",
+                        "content": "2 Relate work "
+                    }
+                ],
+                "level": 1
+            },
+            "bbox": [
+                112,
+                612,
+                250,
+                627
+            ]
+        },
+        {
+            "type": "title",
+            "content": {
+                "title_content": [
+                    {
+                        "type": "text",
+                        "content": "2.1 Overview of PCB Surface Defect Detection Methods "
+                    }
+                ],
+                "level": 1
+            },
+            "bbox": [
+                111,
+                643,
+                516,
+                657
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "The technology for PCB surface defect detection has evolved from traditional image processing to machine learning, and finally to deep learning. Early detection methods primarily relied on traditional image processing techniques, including template matching, threshold segmentation, and edge detection. Hassanin et al.[15]proposed an automated PCB detection method based on SURF features. By constructing a descriptor dictionary of component features and combining it with image registration, filtering, segmentation, and morphological operations, this method achieved accurate localization and identification of missing components. Chang et al.[16] introduced a PCB defect detection method based on PSO-optimized threshold segmentation and SURF features. This approach utilized Particle Swarm Optimization (PSO) to improve the Otsu segmentation algorithm and combined SURF with FLANN for feature matching, further improving detection accuracy. Although these traditional algorithms are simple and fast, they are sensitive to illumination changes and environmental noise, resulting in poor robustness. Furthermore, they require manual tuning of numerous parameters, making it difficult to adapt to complex and diverse defect morphologies. With the advancement of computer technology, machine learning methods have gradually replaced traditional image processing. Machine learning approaches can automatically learn defect discrimination rules and feature patterns from training data, handling illumination changes and environmental noise more effectively without relying on manual parameter tuning. "
+                    }
+                ]
+            },
+            "bbox": [
+                109,
+                669,
+                883,
+                878
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "Machine learning methods are mainly categorized into traditional machine learning (hand-crafted features + classifiers) and deep learning. Traditional machine learning includes Support Vector Machines (SVM)[17], Random Forests[18], and AdaBoost[19]. Zhang et al.[20] proposed a defect detection algorithm for surface-mounted devices based on Random Forest. By extracting shape, grayscale, and texture features from sub-regions for classification, the detection speed was significantly increased. Yao et al.[21] developed a PCB defect detection technique based on Self-Supervised Learning with Local Image Patches (SLLIP). This method utilized relative position estimation of image patches, spatial adjacency similarity, and k-means clustering to learn semantic features, achieving excellent performance by detecting anomalies through feature differences. However, traditional machine learning methods rely heavily on hand-crafted features and cannot autonomously learn feature representations of PCB defects. Faced with complex and variable defect characteristics, hand-crafted features are not only time-consuming to design but also limited in expression capability and generalization. Consequently, deep learning methods, which can autonomously learn feature representations, have become the more widespread choice. "
+                    }
+                ]
+            },
+            "bbox": [
+                111,
+                883,
+                883,
+                912
+            ]
+        },
+        {
+            "type": "page_header",
+            "content": {
+                "page_header_content": [
+                    {
+                        "type": "text",
+                        "content": "A PREPRINT - JANUARY 19, 2026 "
+                    }
+                ]
+            },
+            "bbox": [
+                648,
+                42,
+                883,
+                56
+            ]
+        },
+        {
+            "type": "page_number",
+            "content": {
+                "page_number_content": []
+            },
+            "bbox": [
+                493,
+                935,
+                504,
+                946
+            ]
+        }
+    ],
+    [
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": []
+            },
+            "bbox": [
+                109,
+                90,
+                883,
+                231
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "Deep learning methods are primarily divided into two architectures: one-stage and two-stage. Two-stage methods adopt a \"region proposal-refinement classification\" strategy, first generating candidate regions that may contain defects, and then performing classification and boundary regression on these regions. Representative algorithms include the R-CNN series (R-CNN, Fast R-CNN[22], Faster R-CNN[23]) and Mask R-CNN[24]. Liu et al. [25]proposed a defect detection method based on the Swin Transformer, integrating it as the backbone into Cascade Mask R-CNN to achieve efficient PCB surface detection. Fontana et al.[26] developed the open-source PCB dataset SolDef_AI and implemented an innovative defect detection method using the Mask R-CNN algorithm. However, two-stage detectors suffer from high computational complexity and slow inference speeds, making it difficult to meet the real-time detection requirements of the industry. In contrast, one-stage deep learning methods employ an end-to-end unified structure, directly predicting target categories and locations from the input image. This approach significantly improves speed while maintaining accuracy, better aligning with the needs of industrial real-time detection. "
+                    }
+                ]
+            },
+            "bbox": [
+                109,
+                236,
+                883,
+                388
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "One-stage deep learning methods mainly include SSD (Single Shot MultiBox Detector)[27] and the YOLO (You Only Look Once) [28]series. SSD represents an early one-stage detector that performs detection via multi-scale feature maps, extracting features at different levels to handle objects of various sizes. Wan et al. [29] proposed a semi-supervised defect detection method with data expansion strategies (DE-SSD). By utilizing a batch addition strategy (BA-SSL) to reduce interference from unlabeled data and expanding the target dataset with labeled samples from other datasets, this method improved mAP by at least 4.7% on the DeepPCB dataset compared to previous methods. Shi et al. [30] introduced the Single Shot Detector with Rich Semantics (SSDT) for tiny PCB defect detection. This model fuses features from different levels through a semantic enhancement module and propagates deep semantics to shallow layers. Combined with attention mechanisms and a shuffle module to eliminate aliasing effects, it achieved 81.3% mAP. However, SSD relies heavily on anchor mechanisms and employs simple feature fusion, often leading to unstable localization and recall for extremely tiny objects. The YOLO series has continuously evolved in feature fusion and detection head design. It is more friendly to small object detection while ensuring real-time performance, and possesses a mature ecosystem for engineering deployment. Therefore, YOLO is more widely applied in both academic research and industrial inspection. "
+                    }
+                ]
+            },
+            "bbox": [
+                109,
+                393,
+                883,
+                589
+            ]
+        },
+        {
+            "type": "title",
+            "content": {
+                "title_content": [
+                    {
+                        "type": "text",
+                        "content": "2.2 YOLO-based PCB Defect Detection "
+                    }
+                ],
+                "level": 1
+            },
+            "bbox": [
+                112,
+                613,
+                401,
+                627
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "As the representative of one-stage object detectors, the YOLO (You Only Look Once) series has been widely adopted in industrial inspection due to its excellent balance between speed and accuracy. From YOLOv5 to YOLOv11, continuous optimizations in backbone networks, feature enhancement and fusion, and detection heads have steadily improved detection performance. YOLOv5 introduced the Focus structure and CSP module; YOLOv7 [31] proposed E-ELAN to achieve efficient feature aggregation; YOLOv8 adopted a decoupled head and an Anchor-Free design; and YOLOv11 further optimized the C3K2 module and detection efficiency. Although the latest YOLOv13 [32] proposed a Hypergraph-based Adaptive Correlation Enhancement (HyperACE) mechanism, which uses a learnable hyperedge construction module to adaptively explore high-order correlations between vertices, this mechanism relies on sufficient vertex (pixel) information to build meaningful high-order relationships. In the context of PCB surface defect detection, the feature basis provided by extremely tiny defects is severely insufficient. Consequently, the input-output ratio of the HyperACE mechanism is extremely low, making it difficult to be effective. Therefore, this study adopts YOLOv11 as the baseline model and implements targeted improvements tailored to the specific characteristics of PCB defect detection. "
+                    }
+                ]
+            },
+            "bbox": [
+                109,
+                642,
+                883,
+                821
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "In the field of PCB defect detection, researchers have carried out extensive improvements based on the YOLO framework. regarding attention mechanisms, Ming et al.[33] proposed YOLO-HMC, which combines YOLOv5 with an improved Multi-Convolution Block Attention Module (MCBAM) to enhance the model’s feature extraction capability by strengthening the interaction between channel and spatial features. Li et al.[34] introduced C3F-SimAM-YOLO, integrating a C3-Faster-based SimAM parameter-free attention mechanism to infer 3D attention weights without increasing the parameter count. Yan et al.[35] proposed a novel GS-YOLO network based on the YOLOv5s framework, designing a GA-SPPF module that extracts global information and combines it with local information from the SPPF module, helping the model learn both local and global features simultaneously. However, these attention mechanisms share a common limitation: most employ fixed receptive fields or generic multi-scale designs, failing to optimize for the specific scale distribution characteristics of tiny PCB defects. "
+                    }
+                ]
+            },
+            "bbox": [
+                109,
+                828,
+                883,
+                912
+            ]
+        },
+        {
+            "type": "page_header",
+            "content": {
+                "page_header_content": [
+                    {
+                        "type": "text",
+                        "content": "A PREPRINT - JANUARY 19, 2026 "
+                    }
+                ]
+            },
+            "bbox": [
+                648,
+                42,
+                880,
+                56
+            ]
+        },
+        {
+            "type": "page_number",
+            "content": {
+                "page_number_content": []
+            },
+            "bbox": [
+                493,
+                936,
+                503,
+                946
+            ]
+        }
+    ],
+    [
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": []
+            },
+            "bbox": [
+                109,
+                90,
+                883,
+                148
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "Furthermore, some researchers have improved the YOLO model in terms of feature extraction, enhancement, and fusion to make it more suitable for PCB surface defect detection. Zhou et al.[36] proposed TDD-YOLO, where the backbone network adopts a four-layer ME structure to integrate more low-level information and extract effective features. Mo et al. [37] presented SE-ENv2 GC-Neck TSCODE (SGT) based on YOLOv5, integrating the SE-ENv2 backbone to retain more detail and positional information about tiny defects while emphasizing key features. He et al. [38]proposed ABF-YOLO, introducing an embedded BiFusion module to facilitate multi-scale information fusion. However, these methods mainly focus on network architecture adjustments while neglecting the critical impact of loss functions and upsampling modules on tiny object detection. IoU-based loss functions are highly sensitive to positional deviations of tiny objects, leading to unstable gradients during training. Meanwhile, traditional interpolation-based upsampling methods tend to blur weak edge textures, causing tiny defect features to be lost before fusion. In summary, although the aforementioned methods have improved PCB defect detection performance, deficiencies remain in detail preservation for tiny defects and targeted scale modeling, providing space for further research. "
+                    }
+                ]
+            },
+            "bbox": [
+                109,
+                152,
+                883,
+                320
+            ]
+        },
+        {
+            "type": "title",
+            "content": {
+                "title_content": [
+                    {
+                        "type": "text",
+                        "content": "3 Methodology "
+                    }
+                ],
+                "level": 1
+            },
+            "bbox": [
+                112,
+                342,
+                256,
+                359
+            ]
+        },
+        {
+            "type": "title",
+            "content": {
+                "title_content": [
+                    {
+                        "type": "text",
+                        "content": "3.1 Overall Architecture of SME-YOLO "
+                    }
+                ],
+                "level": 1
+            },
+            "bbox": [
+                112,
+                375,
+                410,
+                388
+            ]
+        },
+        {
+            "type": "image",
+            "content": {
+                "image_source": {
+                    "path": "images/def25511ac8d0a165fea92b68fe16a8424d4d033e19ee033fedd8f05ade3de79.jpg"
+                },
+                "content": "```mermaid\ngraph TD\n    A[\"Input\"] --> B[\"Conv\"]\n    B --> C[\"Conv\"]\n    C --> D[\"C3K2\"]\n    D --> E[\"Conv\"]\n    E --> F[\"C3K2\"]\n    F --> G[\"Conv\"]\n    G --> H[\"C3K2\"]\n    H --> I[\"Conv\"]\n    I --> J[\"MSCA\"]\n    J --> K[\"SPFF\"]\n    K --> L[\"C2PSA\"]\n    \n    M[\"SME-YOLO\"] --> N[\"Output\"]\n    \n    subgraph Backbone\n        B\n        C\n        D\n        E\n        F\n        G\n        H\n        I\n        J\n        K\n        L\n    end\n    \n    subgraph Neck\n        M\n        N\n        O[\"Detect\"]\n        P[\"Conv\"]\n        Q[\"Concat\"]\n        R[\"EUCB\"]\n        S[\"C3K2\"]\n        T[\"Concat\"]\n        U[\"EUCB\"]\n    end\n    \n    subgraph Head\n        N\n        O\n        P\n        Q\n        R\n        S\n        T\n        U\n    end\n    \n    style M fill:#f9f,stroke:#333\n    style N fill:#ccf,stroke:#333\n    style O fill:#cfc,stroke:#333\n    style P fill:#fcc,stroke:#333\n    style Q fill:#fcc,stroke:#333\n    style R fill:#ffc,stroke:#333\n    style S fill:#ffc,stroke:#333\n    style T fill:#ffc,stroke:#333\n    style U fill:#ffc,stroke:#333\n    style V fill:#cfc,stroke:#333\n    style W fill:#cfc,stroke:#333\n    style X fill:#cfc,stroke:#333\n    style Y fill:#cfc,stroke:#333\n    style Z fill:#cfc,stroke:#333\n```",
+                "image_caption": [
+                    {
+                        "type": "text",
+                        "content": "Figure 1: SME-YOLO Overall Architecture. "
+                    }
+                ],
+                "image_footnote": []
+            },
+            "sub_type": "flowchart",
+            "bbox": [
+                189,
+                412,
+                808,
+                814
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "YOLOv11 is a one-stage object detection model that continues the \"end-to-end detection\" design philosophy of the YOLO series. The model offers five versions of varying scales: n (nano), s (small), m (medium), l (large), and x (extra-large), to meet the requirements of different application scenarios. Considering the strict constraints on real-time performance and resource consumption in industrial PCB defect detection, this study selects YOLOv11n as the baseline model. Based on this, the proposed SME-YOLO retains the classic three-stage architecture of the YOLO series, comprising a Backbone, a Neck, and a Head. The complete network structure is illustrated in Figure 1. "
+                    }
+                ]
+            },
+            "bbox": [
+                109,
+                854,
+                883,
+                912
+            ]
+        },
+        {
+            "type": "page_header",
+            "content": {
+                "page_header_content": [
+                    {
+                        "type": "text",
+                        "content": "A PREPRINT - JANUARY 19, 2026 "
+                    }
+                ]
+            },
+            "bbox": [
+                648,
+                42,
+                883,
+                56
+            ]
+        },
+        {
+            "type": "page_number",
+            "content": {
+                "page_number_content": [
+                    {
+                        "type": "text",
+                        "content": "4 "
+                    }
+                ]
+            },
+            "bbox": [
+                493,
+                936,
+                503,
+                946
+            ]
+        }
+    ],
+    [
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": []
+            },
+            "bbox": [
+                109,
+                90,
+                887,
+                122
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "The Backbone is responsible for extracting multi-scale features. In this study, the C3k2 module in the 8th layer is replaced by the Multi-Scale Focused Attention (MSFA) module. The MSFA module perceives multi-scale features through parallel branches with different receptive fields. Its convolution kernel configuration is specifically optimized for the scale distribution of PCB defects, employing dual same-scale branches to form an implicit ensemble effect. The Neck handles feature fusion and information propagation. Here, the upsampling module is optimized into the Efficient Upsampling Convolution Block (EUCB). This module enhances feature expression and detail preservation while recovering spatial resolution, thereby improving the feature separability and recall rate for tiny defects. The Head serves as the final output layer of the network, mapping feature maps to detection results and outputting the location and category information of PCB defects. During the training process, NWDLoss replaces the original CIoU Loss. By modeling bounding boxes as Gaussian distributions and utilizing the Normalized Wasserstein Distance as a metric, NWDLoss improves the robustness of localization for tiny objects. "
+                    }
+                ]
+            },
+            "bbox": [
+                109,
+                126,
+                888,
+                280
+            ]
+        },
+        {
+            "type": "title",
+            "content": {
+                "title_content": [
+                    {
+                        "type": "text",
+                        "content": "3.2 Improved Content Description "
+                    }
+                ],
+                "level": 1
+            },
+            "bbox": [
+                112,
+                292,
+                369,
+                309
+            ]
+        },
+        {
+            "type": "title",
+            "content": {
+                "title_content": [
+                    {
+                        "type": "text",
+                        "content": "3.2.1 NWDLoss: Normalized Wasserstein Distance Loss "
+                    }
+                ],
+                "level": 1
+            },
+            "bbox": [
+                112,
+                319,
+                517,
+                333
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "The IoU-based loss is widely used for bounding-box regression in object detection. Given a predicted box "
+                    },
+                    {
+                        "type": "equation_inline",
+                        "content": "B _ { p } ="
+                    },
+                    {
+                        "type": "equation_inline",
+                        "content": "( x _ { p } , y _ { p } , w _ { p } , h _ { p } )"
+                    },
+                    {
+                        "type": "text",
+                        "content": "and a ground-truth box "
+                    },
+                    {
+                        "type": "equation_inline",
+                        "content": "B _ { g } = ( \\bar { x _ { g } } , y _ { g } , w _ { g } , \\bar { h _ { g } } )"
+                    },
+                    {
+                        "type": "text",
+                        "content": ", the IoU is defined as "
+                    }
+                ]
+            },
+            "bbox": [
+                109,
+                342,
+                883,
+                375
+            ]
+        },
+        {
+            "type": "equation_interline",
+            "content": {
+                "math_content": "\\mathrm{IoU} = \\frac {\\left| B _ {p} \\cap B _ {g} \\right|}{\\left| B _ {p} \\cup B _ {g} \\right|}. \\tag {1}",
+                "math_type": "latex",
+                "image_source": {
+                    "path": "images/e360e6c333efc644ea4913414877abcb79156465f021a752aca9fa2148ba9c2b.jpg"
+                }
+            },
+            "bbox": [
+                431,
+                376,
+                883,
+                411
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "However, IoU is highly sensitive to small target localization errors. As shown in Figure 2, when the target is a normal-sized face, a tiny pixel-level offset in the predicted box slightly decreases IoU (from 0.81 to 0.66). For a very small target such as a PCB surface defect, the same offset can cause a dramatic drop (from 0.39 to 0.14), leading to unstable training and degraded localization accuracy for tiny defects. "
+                    }
+                ]
+            },
+            "bbox": [
+                109,
+                420,
+                885,
+                477
+            ]
+        },
+        {
+            "type": "image",
+            "content": {
+                "image_source": {
+                    "path": "images/84b876ba1c7ab544bc26d394e881021bd0131b0f4bf2c437d991dd9b09f50315.jpg"
+                },
+                "content": "Diagram showing a green circuit board with pin connections and a grid-based selection of colored squares, likely illustrating a logic or logic concept.",
+                "image_caption": [
+                    {
+                        "type": "text",
+                        "content": "(a) Tiny scale object "
+                    }
+                ],
+                "image_footnote": []
+            },
+            "sub_type": "text_image",
+            "bbox": [
+                189,
+                510,
+                460,
+                633
+            ]
+        },
+        {
+            "type": "image",
+            "content": {
+                "image_source": {
+                    "path": "images/09ca146441047babf463cbb260cb58531b71e512f7f04da20532f9a3a4dfcf7f.jpg"
+                },
+                "content": "Illustration of two male figures with a magnified inset showing their face, alongside a grid-based diagram with colored squares (no text or symbols)",
+                "image_caption": [
+                    {
+                        "type": "text",
+                        "content": "(b) Normal scale object "
+                    },
+                    {
+                        "type": "text",
+                        "content": "Figure 2: Comparison of IoU sensitivity to misalignment for tiny targets and for conventional-sized targets. "
+                    }
+                ],
+                "image_footnote": []
+            },
+            "sub_type": "natural_image",
+            "bbox": [
+                486,
+                510,
+                810,
+                631
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "To mitigate IoU’s sensitivity to small targets, we introduce NWDLoss. The core idea is to model a bounding box as a two-dimensional Gaussian distribution and measure the distance between distributions instead of using the traditional geometric IoU. For a bounding box "
+                    },
+                    {
+                        "type": "equation_inline",
+                        "content": "\\boldsymbol { B } = ( c _ { x } , c _ { y } , w , h )"
+                    },
+                    {
+                        "type": "text",
+                        "content": ", it is modeled as a 2D Gaussian distribution "
+                    },
+                    {
+                        "type": "equation_inline",
+                        "content": "\\mathcal { N } ( \\bar { \\boldsymbol { \\mu } } , \\boldsymbol { \\Sigma } )"
+                    },
+                    {
+                        "type": "text",
+                        "content": ", where the mean vector µ and the covariance matrix Σ are set to: "
+                    }
+                ]
+            },
+            "bbox": [
+                109,
+                742,
+                885,
+                799
+            ]
+        },
+        {
+            "type": "equation_interline",
+            "content": {
+                "math_content": "\\mu = \\left[ \\begin{array}{l} c _ {x} \\\\ c _ {y} \\end{array} \\right], \\quad \\Sigma = \\operatorname{diag} \\left(\\frac {w ^ {2}}{4}, \\frac {h ^ {2}}{4}\\right). \\tag {2}",
+                "math_type": "latex",
+                "image_source": {
+                    "path": "images/63847c6302ec1f3de17a0606d66004ae986413444c348ad0d2e7c518417ef4d8.jpg"
+                }
+            },
+            "bbox": [
+                364,
+                801,
+                883,
+                838
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "Based on this Gaussian modeling, the squared 2-Wasserstein distance between two bounding boxes is: "
+                    }
+                ]
+            },
+            "bbox": [
+                112,
+                847,
+                784,
+                863
+            ]
+        },
+        {
+            "type": "equation_interline",
+            "content": {
+                "math_content": "W _ {2} ^ {2} \\left(\\mathcal {N} _ {p}, \\mathcal {N} _ {g}\\right) = \\| \\mu_ {p} - \\mu_ {g} \\| _ {2} ^ {2} + \\| \\Sigma_ {p} ^ {1 / 2} - \\Sigma_ {g} ^ {1 / 2} \\| _ {F} ^ {2}, \\tag {3}",
+                "math_type": "latex",
+                "image_source": {
+                    "path": "images/f413f542468fae441986119104f402d9360866cd45433bceb02cc49be1f392de.jpg"
+                }
+            },
+            "bbox": [
+                326,
+                866,
+                883,
+                887
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "where "
+                    },
+                    {
+                        "type": "equation_inline",
+                        "content": "\\| \\cdot \\| _ { F }"
+                    },
+                    {
+                        "type": "text",
+                        "content": "denotes the Frobenius norm. "
+                    }
+                ]
+            },
+            "bbox": [
+                112,
+                897,
+                388,
+                912
+            ]
+        },
+        {
+            "type": "page_header",
+            "content": {
+                "page_header_content": [
+                    {
+                        "type": "text",
+                        "content": "A PREPRINT - JANUARY 19, 2026 "
+                    }
+                ]
+            },
+            "bbox": [
+                647,
+                42,
+                885,
+                56
+            ]
+        },
+        {
+            "type": "page_number",
+            "content": {
+                "page_number_content": []
+            },
+            "bbox": [
+                493,
+                936,
+                503,
+                946
+            ]
+        }
+    ],
+    [
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "To normalize the metric to the [0,1] interval, we define the Normalized Wasserstein Distance (NWD) as: "
+                    }
+                ]
+            },
+            "bbox": [
+                111,
+                90,
+                797,
+                106
+            ]
+        },
+        {
+            "type": "equation_interline",
+            "content": {
+                "math_content": "\\mathrm{NWD} = \\frac {W _ {2} ^ {2} \\left(\\mathcal {N} _ {p} , \\mathcal {N} _ {g}\\right)}{C}, \\tag {4}",
+                "math_type": "latex",
+                "image_source": {
+                    "path": "images/b35adb3758415a010a9a416bae534f2d7ce960c2e8614b27758cd1d241570d56.jpg"
+                }
+            },
+            "bbox": [
+                413,
+                112,
+                885,
+                143
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "where C is a normalization constant related to the target scale. "
+                    }
+                ]
+            },
+            "bbox": [
+                111,
+                157,
+                524,
+                172
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "The bounding-box regression loss is then defined as: "
+                    }
+                ]
+            },
+            "bbox": [
+                111,
+                178,
+                460,
+                191
+            ]
+        },
+        {
+            "type": "equation_interline",
+            "content": {
+                "math_content": "\\mathcal {L} _ {\\mathrm{NWD}} = 1 - \\mathrm{NWD}. \\tag {5}",
+                "math_type": "latex",
+                "image_source": {
+                    "path": "images/5b50f7fb89b3c22cc6c7bf9af82d6c3a4da2c3eda836b128d9500f7fbcadcb82.jpg"
+                }
+            },
+            "bbox": [
+                428,
+                200,
+                885,
+                215
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "Compared with IoU Loss, NWDLoss smooths the gradient fluctuations caused by small localization errors via distribution-distance measurement, leading to more stable training and improved localization accuracy for tiny defects. "
+                    }
+                ]
+            },
+            "bbox": [
+                111,
+                229,
+                885,
+                260
+            ]
+        },
+        {
+            "type": "title",
+            "content": {
+                "title_content": [
+                    {
+                        "type": "text",
+                        "content": "3.2.2 MSFA: Multi-Scale Focused Attention "
+                    }
+                ],
+                "level": 1
+            },
+            "bbox": [
+                112,
+                273,
+                433,
+                287
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "PCB surface textures exhibit high similarity, and defects are typically tiny, diverse, and vary significantly in scale. Traditional C3K2 modules primarily enlarge the receptive field through layer stacking. This approach can lead to the loss of fine-grained detail information for tiny objects during hierarchical transmission, weakening their edges and textures. Moreover, a single receptive field struggles to cater to the feature requirements of defects across different scales, thus limiting the model’s adaptability to multi-scale defects. To address these issues, multi-scale attention mechanisms were proposed. These mechanisms form different receptive fields through branches with varying kernel sizes, allowing the model to dynamically select more appropriate scales for different defect sizes. However, their design often assumes a uniform distribution of target scales across various intervals. This assumption usually does not align with the actual scale distribution of datasets. Statistical analysis of the PKU-PCB dataset reveals that defect scales are not uniformly distributed; approximately 72.3% of defects occupy 0.08%-0.1% of the original image area, exhibiting a clear dominant scale range. To tackle this, this study proposes a Multi-Scale Focused Attention (MSFA) module that focuses on dominant scales. Specifically, this module optimizes from the following three aspects: "
+                    }
+                ]
+            },
+            "bbox": [
+                111,
+                297,
+                885,
+                465
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "Scale Focusing: Adopts a focused convolution kernel configuration instead of a uniform one, specifically targeting the dominant scale range of the dataset, thereby strengthening feature extraction capabilities for critical scales. "
+                    }
+                ]
+            },
+            "bbox": [
+                111,
+                479,
+                883,
+                508
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "Implicit Ensemble: Retains a multi-branch parallel structure, utilizing branches with identical topology but independent parameters to achieve implicit model ensemble, enhancing the robustness and generalization ability of feature representation. "
+                    }
+                ]
+            },
+            "bbox": [
+                111,
+                521,
+                885,
+                565
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "Computational Efficiency Optimization: Removes redundant branches designed for large-scale targets. Given that PCB defects are predominantly tiny objects, large receptive field branches contribute little to detection accuracy. Their removal effectively reduces computational overhead while improving detection precision. "
+                    }
+                ]
+            },
+            "bbox": [
+                111,
+                579,
+                885,
+                622
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "The detailed structure of MSFA is shown in Figure 3. The MSFA module consists of three core components: Focusenhanced Multi-Scale Depthwise Convolution, Channel Mixing Layer, and Convolutional Attention Layer. "
+                    }
+                ]
+            },
+            "bbox": [
+                111,
+                627,
+                885,
+                657
+            ]
+        },
+        {
+            "type": "image",
+            "content": {
+                "image_source": {
+                    "path": "images/567cecb95bb401cbdf3a1207e1ee0bf02af9046aea6f719cc34f3284ce49534c.jpg"
+                },
+                "content": "```mermaid\ngraph LR\n    A[\"DWC 5×5\"] --> B[\"DWC 1×11\"]\n    A --> C[\"DWC 1×11\"]\n    A --> D[\"DWC 1×9\"]\n    B --> E[\"DWC 11×1\"]\n    C --> F[\"DWC 11×1\"]\n    D --> G[\"DWC 9×1\"]\n    E --> H[\"+\"]\n    F --> H\n    G --> H\n    H --> I[\"Conv 1×1\"]\n    I --> J[\"×\"]\n    J --> K[\"Output\"]\n    style A fill:#f9f,stroke:#333\n    style K fill:#bbf,stroke:#333\n```",
+                "image_caption": [
+                    {
+                        "type": "text",
+                        "content": "Figure 3: Overall Structure of the MSFA Module. "
+                    }
+                ],
+                "image_footnote": []
+            },
+            "sub_type": "flowchart",
+            "bbox": [
+                200,
+                674,
+                808,
+                821
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "1) Focus-enhanced Multi-Scale Depthwise Convolution The MSFA module employs a three-branch parallel depthwise separable convolution structure. The convolution kernel configuration consists of two sets of dual branches (1×11 and 11×1) and one auxiliary branch (1×9 and 9×1). The two dual branches, having the same kernel size but independently learnable parameters, perform dual feature extraction for the dominant scale range of PCB defects. Although their topological structure is identical, independent parameter initialization and updates allow them to learn complementary feature representations, forming an implicit ensemble effect. The auxiliary branch retains a smaller scale to capture finer local features, complementing the 11×11 branches in terms of scale. Redundant large-scale branches are removed: considering that PCB defects are mainly tiny objects, large receptive field branches offer limited contribution to detection accuracy. Their removal significantly reduces computational cost. "
+                    }
+                ]
+            },
+            "bbox": [
+                111,
+                883,
+                883,
+                912
+            ]
+        },
+        {
+            "type": "page_header",
+            "content": {
+                "page_header_content": [
+                    {
+                        "type": "text",
+                        "content": "A PREPRINT - JANUARY 19, 2026 "
+                    }
+                ]
+            },
+            "bbox": [
+                647,
+                42,
+                885,
+                56
+            ]
+        },
+        {
+            "type": "page_number",
+            "content": {
+                "page_number_content": [
+                    {
+                        "type": "text",
+                        "content": "6 "
+                    }
+                ]
+            },
+            "bbox": [
+                493,
+                936,
+                504,
+                946
+            ]
+        }
+    ],
+    [
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": []
+            },
+            "bbox": [
+                109,
+                90,
+                883,
+                189
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "2) Channel Mixing Layer After multi-branch feature extraction, the features are first concatenated along the channel dimension. Subsequently, a 1×1 convolution facilitates inter-branch channel information interaction and fusion: "
+                    }
+                ]
+            },
+            "bbox": [
+                109,
+                203,
+                883,
+                232
+            ]
+        },
+        {
+            "type": "equation_interline",
+            "content": {
+                "math_content": "F _ {\\text { mixed }} = \\operatorname{Conv} _ {1 \\times 1} (\\operatorname{Concat} \\left(F _ {1}, F _ {2}, F _ {3}, F _ {4}\\right)) \\tag {6}",
+                "math_type": "latex",
+                "image_source": {
+                    "path": "images/ae9f271d5e8b1d5cd93039e7ca98b86d84c31c9e068e210ffc8ea523454769c6.jpg"
+                }
+            },
+            "bbox": [
+                343,
+                239,
+                883,
+                256
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "The channel mixing layer not only integrates feature information from different branches but also adaptively adjusts the contribution of each branch through learnable channel weights, enabling the model to dynamically balance the fusion ratio of multi-scale features based on the input content. "
+                    }
+                ]
+            },
+            "bbox": [
+                109,
+                268,
+                883,
+                311
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "3) Convolutional Attention Layer To further enhance the model’s ability to focus on critical defect regions, MSFA incorporates a lightweight convolutional attention mechanism. Spatial attention weight maps are generated via a 1×1 convolution, which then adaptively weights the fused features: "
+                    }
+                ]
+            },
+            "bbox": [
+                109,
+                325,
+                883,
+                369
+            ]
+        },
+        {
+            "type": "equation_interline",
+            "content": {
+                "math_content": "F _ {\\text { output }} = F _ {\\text { input }} \\odot \\sigma (F _ {\\text { mixed }}) \\tag {7}",
+                "math_type": "latex",
+                "image_source": {
+                    "path": "images/695acc9175fea2196d71143731394df0b2b9133814e88f21e62790f150e7e833.jpg"
+                }
+            },
+            "bbox": [
+                392,
+                377,
+                883,
+                393
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "where σ is the Sigmoid activation function, and ⊙ denotes element-wise multiplication. This attention mechanism enables the model to adaptively strengthen the feature response in defect regions while suppressing background noise interference. "
+                    }
+                ]
+            },
+            "bbox": [
+                109,
+                406,
+                883,
+                448
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "The proposed Multi-Scale Focused Attention module, focusing on dominant scales, achieves more efficient detection compared to traditional multi-scale attention mechanisms by concentrating computational resources on high-density scale regions. According to the research by Xie et al. [Reference] in ResNeXt, increasing the cardinality of parallel branches is more effective in improving model performance than simply increasing network depth or width. Although the dual branches have identical topological structures, their independent parameter spaces allow them to learn differentiated feature representations during training, creating an effect similar to model ensemble, which effectively enhances the model’s detection performance. "
+                    }
+                ]
+            },
+            "bbox": [
+                109,
+                454,
+                883,
+                551
+            ]
+        },
+        {
+            "type": "title",
+            "content": {
+                "title_content": [
+                    {
+                        "type": "text",
+                        "content": "3.2.3 EUCB: Efficient Upsampling Convolution Block "
+                    }
+                ],
+                "level": 1
+            },
+            "bbox": [
+                112,
+                566,
+                503,
+                580
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "In the Neck network, upsampling of features is employed to restore the resolution of deep feature maps, facilitating fusion with high-resolution features from shallower layers. YOLOv11 utilizes bilinear interpolation for upsampling, a method that generates new pixel values by weighted averaging of neighboring pixels. This approach tends to smooth or dilute the edges of PCB surface defects, significantly degrading feature representation and severely impacting detection accuracy. To enhance the ability to restore defect edge details during upsampling, this paper introduces the Efficient Upsampling Convolution Block (EUCB). Its processing flow is illustrated in Figure 4. "
+                    }
+                ]
+            },
+            "bbox": [
+                109,
+                590,
+                883,
+                675
+            ]
+        },
+        {
+            "type": "image",
+            "content": {
+                "image_source": {
+                    "path": "images/001abf6cc62beb154ac937158c80a61933eb35971a4aeb8deeef935293bd85d4.jpg"
+                },
+                "content": "```mermaid\ngraph LR\n    A[\"2x Conv Layer\"] -->|Up 2x| B[\"DWC 3x3\"]\n    B -->|DWC 3x3| C[\"BN&Relu\"]\n    C -->|Conv 1x1| D[\"Final Layer\"]\n```",
+                "image_caption": [
+                    {
+                        "type": "text",
+                        "content": "Figure 4: Flowchart of the EUCB Module. "
+                    }
+                ],
+                "image_footnote": []
+            },
+            "sub_type": "flowchart",
+            "bbox": [
+                192,
+                684,
+                808,
+                762
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "First, the resolution of the input feature map is expanded to double its original size to align with skip connections (skip features). Then, a 3×3 depthwise separable convolution is applied to the upsampled features for local neighborhood modeling and feature reorganization. This step mitigates the smoothing and diluting issues of PCB defect edges. Subsequently, the features undergo normalization and ReLU activation, which accelerate convergence while introducing non-linearity to enhance feature expression. Finally, a 1×1 convolution is performed to reduce the number of channels, matching the channel count of the next stage. The computational process is as follows: "
+                    }
+                ]
+            },
+            "bbox": [
+                109,
+                805,
+                883,
+                888
+            ]
+        },
+        {
+            "type": "equation_interline",
+            "content": {
+                "math_content": "E U C B (x) = C _ {1 \\times 1} (\\text { ReLU } (\\mathbf {L U} (\\mathbf {B N} (\\text { DWC } (\\text { Up } (x)))))) \\tag {8}",
+                "math_type": "latex",
+                "image_source": {
+                    "path": "images/f50ee7af86179af84fc5115943295ff2a8b49ba1c975121736d4808ebfaa5355.jpg"
+                }
+            },
+            "bbox": [
+                300,
+                896,
+                883,
+                912
+            ]
+        },
+        {
+            "type": "page_header",
+            "content": {
+                "page_header_content": [
+                    {
+                        "type": "text",
+                        "content": "A PREPRINT - JANUARY 19, 2026 "
+                    }
+                ]
+            },
+            "bbox": [
+                648,
+                42,
+                885,
+                56
+            ]
+        },
+        {
+            "type": "page_number",
+            "content": {
+                "page_number_content": [
+                    {
+                        "type": "text",
+                        "content": "7 "
+                    }
+                ]
+            },
+            "bbox": [
+                493,
+                935,
+                504,
+                946
+            ]
+        }
+    ],
+    [
+        {
+            "type": "title",
+            "content": {
+                "title_content": [
+                    {
+                        "type": "text",
+                        "content": "4 Experiments "
+                    }
+                ],
+                "level": 1
+            },
+            "bbox": [
+                112,
+                89,
+                254,
+                107
+            ]
+        },
+        {
+            "type": "title",
+            "content": {
+                "title_content": [
+                    {
+                        "type": "text",
+                        "content": "4.1 Experimental Environment Setup "
+                    }
+                ],
+                "level": 1
+            },
+            "bbox": [
+                112,
+                128,
+                390,
+                143
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "All experiments were conducted on a Windows 10 platform, with the model implemented based on PyTorch 2.4.1 and Python 3.11.14. Both training and inference were performed in an environment equipped with an NVIDIA GeForce RTX 3060 Laptop GPU (6 GB VRAM) and CUDA 12.1. The CPU was an AMD Ryzen 7 5800H processor, and the system memory was 16GB. During the training phase, official pre-trained weights were loaded to accelerate convergence. The epoch count was set to 100, the batch size to 16, and an early stopping patience value of 60 was configured. "
+                    }
+                ]
+            },
+            "bbox": [
+                111,
+                157,
+                885,
+                229
+            ]
+        },
+        {
+            "type": "title",
+            "content": {
+                "title_content": [
+                    {
+                        "type": "text",
+                        "content": "4.2 Dataset "
+                    }
+                ],
+                "level": 1
+            },
+            "bbox": [
+                112,
+                257,
+                209,
+                271
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "This study validated its methodology using the PKU-Market-PCB dataset. This dataset, released by the Intelligent Robot Open Laboratory of Peking University, is specifically designed for PCB surface defect detection research. It comprises 1386 high-resolution PCB images, covering six common defect types: Missing hole, Mouse bite, Open circuit, Short, Spur, and Spurious copper, as illustrated in Figure 5. Missing holes refer to blocked or undrilled vias that should be present, which can prevent component assembly. Mouse bites are small nicks on the board edge, which can lead to PCB breakage and failure over prolonged use. Open circuits are breaks in conductive traces that should be connected, directly causing functional failure of the PCB. Shorts occur when conductors that should be isolated become connected, potentially damaging components. Spurs are protrusions on the surface of the metal board, prone to leakage and short circuits. Spurious copper refers to unwanted excess copper foil or dots, easily leading to short circuits. "
+                    }
+                ]
+            },
+            "bbox": [
+                111,
+                287,
+                885,
+                414
+            ]
+        },
+        {
+            "type": "image",
+            "content": {
+                "image_source": {
+                    "path": "images/8c77aa4a2975540b506e27c7148bf374581f75000976a9cbea79e2a177799008.jpg"
+                },
+                "content": "",
+                "image_caption": [
+                    {
+                        "type": "text",
+                        "content": "Figure 5: Six Types of PCB Surface Defects. "
+                    }
+                ],
+                "image_footnote": []
+            },
+            "bbox": [
+                189,
+                436,
+                808,
+                797
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "The sample counts, proportions, average areas, and average area proportions of the six defect types are presented in Table 1. Each defect category is uniformly distributed, accounting for approximately 16% of the total, and each defect type occupies a minute area, roughly 0.1% of the image area. The dataset is partitioned into training, validation, and test sets in an 8:1:1 ratio, ensuring mutual independence. "
+                    }
+                ]
+            },
+            "bbox": [
+                111,
+                854,
+                885,
+                912
+            ]
+        },
+        {
+            "type": "page_header",
+            "content": {
+                "page_header_content": [
+                    {
+                        "type": "text",
+                        "content": "A PREPRINT - JANUARY 19, 2026 "
+                    }
+                ]
+            },
+            "bbox": [
+                647,
+                42,
+                885,
+                56
+            ]
+        },
+        {
+            "type": "page_number",
+            "content": {
+                "page_number_content": [
+                    {
+                        "type": "text",
+                        "content": "8 "
+                    }
+                ]
+            },
+            "bbox": [
+                493,
+                935,
+                504,
+                946
+            ]
+        }
+    ],
+    [
+        {
+            "type": "table",
+            "content": {
+                "image_source": {
+                    "path": "images/b5b22fa958b55bcf73dc7b7f368eb28613dddb3aa30283a1fcea55b9ba9255fd.jpg"
+                },
+                "table_caption": [
+                    {
+                        "type": "text",
+                        "content": "Table 1: Sample count, proportion, average area, and average area proportion of six defect types. "
+                    }
+                ],
+                "table_footnote": [],
+                "html": "<table><tr><td>Defect Type</td><td>Sample Count</td><td>Proportion</td><td>Average Area (pixels $^{2}$ )</td><td>Average Proportion of Image Area</td></tr><tr><td>Missing hole</td><td>1194</td><td>17.03%</td><td>4620.16</td><td>0.08%</td></tr><tr><td>Mouse bite</td><td>1176</td><td>16.77%</td><td>3895.58</td><td>0.07%</td></tr><tr><td>Open circuit</td><td>1131</td><td>16.13%</td><td>2674.74</td><td>0.05%</td></tr><tr><td>Short</td><td>1146</td><td>16.35%</td><td>7327.28</td><td>0.13%</td></tr><tr><td>Spur</td><td>1173</td><td>16.73%</td><td>5047.77</td><td>0.09%</td></tr><tr><td>Spurious copper</td><td>1191</td><td>16.99%</td><td>5427.00</td><td>0.09%</td></tr></table>",
+                "table_type": "simple_table",
+                "table_nest_level": 1
+            },
+            "bbox": [
+                124,
+                109,
+                870,
+                224
+            ]
+        },
+        {
+            "type": "title",
+            "content": {
+                "title_content": [
+                    {
+                        "type": "text",
+                        "content": "4.3 Evaluation Metrics "
+                    }
+                ],
+                "level": 1
+            },
+            "bbox": [
+                112,
+                250,
+                289,
+                262
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "To comprehensively assess the effectiveness of the proposed method, this study employs widely used standardized metrics: Precision (P), Recall (R), and mean Average Precision (mAP). These metrics are defined as follows: "
+                    }
+                ]
+            },
+            "bbox": [
+                111,
+                275,
+                883,
+                303
+            ]
+        },
+        {
+            "type": "equation_interline",
+            "content": {
+                "math_content": "P = \\frac {T P}{T P + F P} \\tag {9}",
+                "math_type": "latex",
+                "image_source": {
+                    "path": "images/2c425fb0e4d2ed19acfe4be09926c9f4bb3239835ee538406966266c63f0104d.jpg"
+                }
+            },
+            "bbox": [
+                441,
+                310,
+                885,
+                340
+            ]
+        },
+        {
+            "type": "equation_interline",
+            "content": {
+                "math_content": "R = \\frac {T P}{T P + F N} \\tag {10}",
+                "math_type": "latex",
+                "image_source": {
+                    "path": "images/68a1f6e2a2e65ae4d51ce7f8c8e9cc79197532f662e7926ff973a5d6bc2f6a74.jpg"
+                }
+            },
+            "bbox": [
+                439,
+                359,
+                883,
+                391
+            ]
+        },
+        {
+            "type": "equation_interline",
+            "content": {
+                "math_content": "m A P = \\frac {\\sum_ {q = 1} ^ {\\Omega} A P (q)}{Q} \\tag {11}",
+                "math_type": "latex",
+                "image_source": {
+                    "path": "images/bf5bcc96ca38e84c2dde916c75f2bd3b64b5c6fb1bb34c8faad5803273654c3c.jpg"
+                }
+            },
+            "bbox": [
+                426,
+                407,
+                883,
+                467
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "where Precision represents the proportion of correctly predicted positive defect samples among all samples predicted as positive. Recall indicates the proportion of correctly detected positive samples among all true positive samples. mAP is obtained by averaging the Average Precision (AP) across all target categories, providing a comprehensive evaluation of the model’s detection performance. "
+                    }
+                ]
+            },
+            "bbox": [
+                111,
+                477,
+                883,
+                532
+            ]
+        },
+        {
+            "type": "title",
+            "content": {
+                "title_content": [
+                    {
+                        "type": "text",
+                        "content": "4.4 Training Results "
+                    }
+                ],
+                "level": 1
+            },
+            "bbox": [
+                112,
+                550,
+                269,
+                565
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "After training the proposed SME-YOLO on the strictly partitioned PKU-Market-PCB dataset, the training and validation results are shown in Figure 6. The loss value initially drops rapidly within the first 20-50 epochs, and the model quickly converges within 100 epochs. The overall trends for both the training and validation sets are largely consistent, eventually converging. "
+                    }
+                ]
+            },
+            "bbox": [
+                111,
+                575,
+                883,
+                632
+            ]
+        },
+        {
+            "type": "chart",
+            "content": {
+                "image_source": {
+                    "path": "images/5a49c1aa3b96cb2593ebad9baab9fab3845b5124dc282a06d58964cd4c135146.jpg"
+                },
+                "content": "| Step | train/box_loss |\n| ---- | -------------- |\n| 0    | 0.5            |\n| 10   | 0.2            |\n| 20   | 0.15           |\n| 30   | 0.13           |\n| 40   | 0.12           |\n| 50   | 0.11           |\n| 60   | 0.105          |\n| 70   | 0.102          |\n| 80   | 0.101          |\n| 90   | 0.1005         |\n| 100  | 0.1002         |",
+                "chart_caption": [],
+                "chart_footnote": []
+            },
+            "sub_type": "line",
+            "bbox": [
+                200,
+                650,
+                318,
+                762
+            ]
+        },
+        {
+            "type": "chart",
+            "content": {
+                "image_source": {
+                    "path": "images/e1a11415f56e0d9666ac0fecd3c10f8ac8cc3453950616270cc0d4bbcdfe4cf3.jpg"
+                },
+                "content": "| train/cls_loss | results | smooth |\n| -------------- | ------- | ------ |\n| 0              | 8.0     | 8.0    |\n| 10             | 4.5     | 4.5    |\n| 20             | 2.5     | 2.5    |\n| 30             | 1.5     | 1.5    |\n| 40             | 1.0     | 1.0    |\n| 50             | 0.8     | 0.8    |\n| 60             | 0.7     | 0.7    |\n| 70             | 0.6     | 0.6    |\n| 80             | 0.5     | 0.5    |\n| 90             | 0.4     | 0.4    |\n| 100            | 0.3     | 0.3    |",
+                "chart_caption": [],
+                "chart_footnote": []
+            },
+            "sub_type": "line",
+            "bbox": [
+                328,
+                650,
+                437,
+                762
+            ]
+        },
+        {
+            "type": "chart",
+            "content": {
+                "image_source": {
+                    "path": "images/2510fa61f18459b8f582efd2efc2211d1f0448059db74c05150279283750518a.jpg"
+                },
+                "content": "| Epoch | train/dfI_loss |\n|-------|----------------|\n| 0     | 1.7            |\n| 10    | 1.0            |\n| 20    | 0.95           |\n| 30    | 0.92           |\n| 40    | 0.91           |\n| 50    | 0.90           |\n| 60    | 0.89           |\n| 70    | 0.88           |\n| 80    | 0.87           |\n| 90    | 0.86           |\n| 100   | 0.85           |",
+                "chart_caption": [],
+                "chart_footnote": []
+            },
+            "sub_type": "line",
+            "bbox": [
+                442,
+                650,
+                557,
+                762
+            ]
+        },
+        {
+            "type": "chart",
+            "content": {
+                "image_source": {
+                    "path": "images/9da5f53c12db4283d081eac65d51a0daf79a34f3836eef1ef42404e4bf2d99c5.jpg"
+                },
+                "content": "| x  | metrics/precision(B) |\n|----|------------------------|\n| 0  | 0.0                    |\n| 10 | 0.4                    |\n| 20 | 0.8                    |\n| 30 | 0.9                    |\n| 40 | 0.95                   |\n| 50 | 0.97                   |\n| 60 | 0.98                   |\n| 70 | 0.99                   |\n| 80 | 0.995                  |\n| 90 | 0.998                  |\n| 100| 1.0                    |",
+                "chart_caption": [],
+                "chart_footnote": []
+            },
+            "sub_type": "line",
+            "bbox": [
+                560,
+                650,
+                676,
+                762
+            ]
+        },
+        {
+            "type": "chart",
+            "content": {
+                "image_source": {
+                    "path": "images/2c9d04fbb0f10f3bf9e359c10cd737a1d5628b1f3a659ea1c5983163ed1c59a7.jpg"
+                },
+                "content": "| x  | y    |\n|----|------|\n| 0  | 0.0  |\n| 10 | 0.5  |\n| 20 | 0.7  |\n| 30 | 0.8  |\n| 40 | 0.85 |\n| 50 | 0.9  |\n| 60 | 0.92 |\n| 70 | 0.93 |\n| 80 | 0.94 |\n| 90 | 0.95 |\n| 100| 0.96 |",
+                "chart_caption": [],
+                "chart_footnote": []
+            },
+            "sub_type": "line",
+            "bbox": [
+                681,
+                650,
+                797,
+                762
+            ]
+        },
+        {
+            "type": "chart",
+            "content": {
+                "image_source": {
+                    "path": "images/aeab6faf101003f9fd713df7a16524abff266319d7516609155442904a9dd769.jpg"
+                },
+                "content": "| Step | val/box_loss |\n| ---- | ------------ |\n| 0    | 0.28         |\n| 10   | 0.18         |\n| 20   | 0.15         |\n| 30   | 0.13         |\n| 40   | 0.12         |\n| 50   | 0.11         |\n| 60   | 0.11         |\n| 70   | 0.11         |\n| 80   | 0.11         |\n| 90   | 0.11         |\n| 100  | 0.11         |",
+                "chart_caption": [],
+                "chart_footnote": []
+            },
+            "sub_type": "line",
+            "bbox": [
+                197,
+                766,
+                318,
+                878
+            ]
+        },
+        {
+            "type": "chart",
+            "content": {
+                "image_source": {
+                    "path": "images/7e07861743dcf6b557e47b678f41c057ad83e8c72332b0c02151cbd99c1b1aef.jpg"
+                },
+                "content": "| x  | val/cls_loss |\n|----|--------------|\n| 0  | 4.5          |\n| 10 | 2.8          |\n| 20 | 1.8          |\n| 30 | 1.4          |\n| 40 | 1.2          |\n| 50 | 1.1          |\n| 60 | 1.05         |\n| 70 | 1.02         |\n| 80 | 1.01         |\n| 90 | 1.005        |\n| 100| 1.0          |",
+                "chart_caption": [],
+                "chart_footnote": []
+            },
+            "sub_type": "line",
+            "bbox": [
+                328,
+                766,
+                437,
+                878
+            ]
+        },
+        {
+            "type": "chart",
+            "content": {
+                "image_source": {
+                    "path": "images/ccc1e518bb5e6802678127d2a35d2b39e4401d588002e4e88fe7252b812ee34f.jpg"
+                },
+                "content": "| Step | val/dfl_loss |\n| ---- | ------------ |\n| 0    | 1.25         |\n| 10   | 1.05         |\n| 20   | 0.98         |\n| 30   | 0.96         |\n| 40   | 0.95         |\n| 50   | 0.94         |\n| 60   | 0.93         |\n| 70   | 0.92         |\n| 80   | 0.91         |\n| 90   | 0.91         |\n| 100  | 0.91         |",
+                "chart_caption": [],
+                "chart_footnote": []
+            },
+            "sub_type": "line",
+            "bbox": [
+                442,
+                766,
+                557,
+                878
+            ]
+        },
+        {
+            "type": "chart",
+            "content": {
+                "image_source": {
+                    "path": "images/9e05e21d35ed0bf369a5d5debaffa3ceaa45415bd8ecc8be1231140a5bc8b4b7.jpg"
+                },
+                "content": "| x  | y    |\n|----|------|\n| 0  | 0.0  |\n| 10 | 0.4  |\n| 20 | 0.6  |\n| 30 | 0.7  |\n| 40 | 0.8  |\n| 50 | 0.85 |\n| 60 | 0.88 |\n| 70 | 0.9  |\n| 80 | 0.92 |\n| 90 | 0.93 |\n| 100| 0.94 |",
+                "chart_caption": [],
+                "chart_footnote": []
+            },
+            "sub_type": "line",
+            "bbox": [
+                560,
+                766,
+                676,
+                878
+            ]
+        },
+        {
+            "type": "chart",
+            "content": {
+                "image_source": {
+                    "path": "images/c93d83957c0d373009c05f57e48f805ec52bae31111c8d78feadedf56ea70781.jpg"
+                },
+                "content": "| x  | metrics/mAP50-95(B) |\n|----|---------------------|\n| 0  | 0.0                 |\n| 10 | 0.2                 |\n| 20 | 0.3                 |\n| 30 | 0.35                |\n| 40 | 0.4                 |\n| 50 | 0.42                |\n| 60 | 0.44                |\n| 70 | 0.45                |\n| 80 | 0.46                |\n| 90 | 0.47                |\n| 100| 0.48                |",
+                "chart_caption": [
+                    {
+                        "type": "text",
+                        "content": "Figure 6: Training Results of SME-YOLO. "
+                    }
+                ],
+                "chart_footnote": []
+            },
+            "sub_type": "line",
+            "bbox": [
+                681,
+                766,
+                797,
+                878
+            ]
+        },
+        {
+            "type": "page_header",
+            "content": {
+                "page_header_content": [
+                    {
+                        "type": "text",
+                        "content": "A PREPRINT - JANUARY 19, 2026 "
+                    }
+                ]
+            },
+            "bbox": [
+                648,
+                42,
+                883,
+                56
+            ]
+        },
+        {
+            "type": "page_number",
+            "content": {
+                "page_number_content": [
+                    {
+                        "type": "text",
+                        "content": "9 "
+                    }
+                ]
+            },
+            "bbox": [
+                493,
+                935,
+                504,
+                946
+            ]
+        }
+    ],
+    [
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "After testing the trained model and the baseline model on the same test set, the results are presented in Table 2. SME-YOLO demonstrates improved detection performance across all six defect types. With the exception of ’missing hole,’ which has distinct features and is already close to saturation in the baseline model (mAP nearly 1.0), the mAP for all other detected defects shows an improvement of approximately 2%. "
+                    }
+                ]
+            },
+            "bbox": [
+                109,
+                90,
+                887,
+                148
+            ]
+        },
+        {
+            "type": "table",
+            "content": {
+                "image_source": {
+                    "path": "images/5d1ce0783905cbe0496c6a92a0e01e65aeb059a110d8c751a2b9c2084961e86a.jpg"
+                },
+                "table_caption": [
+                    {
+                        "type": "text",
+                        "content": "Table 2: Detection results of SME-YOLO and baseline model on the test set. "
+                    }
+                ],
+                "table_footnote": [],
+                "html": "<table><tr><td>Model</td><td>Missing Hole</td><td>Mouse Bite</td><td>Open Circuit</td><td>Short</td><td>Spur</td><td>Spurious Copper</td></tr><tr><td>YOLOv11</td><td>0.983</td><td>0.878</td><td>0.969</td><td>0.971</td><td>0.876</td><td>0.893</td></tr><tr><td>SME-YOLO</td><td>0.984</td><td>0.897</td><td>0.986</td><td>0.992</td><td>0.928</td><td>0.913</td></tr></table>",
+                "table_type": "simple_table",
+                "table_nest_level": 1
+            },
+            "bbox": [
+                166,
+                178,
+                828,
+                238
+            ]
+        },
+        {
+            "type": "title",
+            "content": {
+                "title_content": [
+                    {
+                        "type": "text",
+                        "content": "4.5 Performance Comparisons "
+                    }
+                ],
+                "level": 1
+            },
+            "bbox": [
+                112,
+                267,
+                341,
+                282
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "To validate the superiority of the proposed SME-YOLO model, this study compares its detection performance with several other representative models under the same experimental environment. The results are shown in Table 3 and Figure 7. SME-YOLO achieves the highest mAP for five out of the six defect types, excluding ’missing hole,’ which already reached near-saturation mAP. "
+                    }
+                ]
+            },
+            "bbox": [
+                109,
+                292,
+                885,
+                349
+            ]
+        },
+        {
+            "type": "table",
+            "content": {
+                "image_source": {
+                    "path": "images/60833ee1b5e7935a54e73214ad7413c8f2b05ee812fcd69e518108a6a8d343f9.jpg"
+                },
+                "table_caption": [
+                    {
+                        "type": "text",
+                        "content": "Table 3: Performance comparison of SME-YOLO with other representative models. "
+                    }
+                ],
+                "table_footnote": [],
+                "html": "<table><tr><td>Model</td><td>Missing Hole</td><td>Mouse Bite</td><td>Open Circuit</td><td>Short</td><td>Spur</td><td>Spurious Copper</td></tr><tr><td>YOLOv5</td><td>0.983</td><td>0.808</td><td>0.882</td><td>0.952</td><td>0.854</td><td>0.834</td></tr><tr><td>YOLOv8</td><td>0.986</td><td>0.834</td><td>0.904</td><td>0.974</td><td>0.881</td><td>0.839</td></tr><tr><td>YOLOv10</td><td>0.983</td><td>0.804</td><td>0.909</td><td>0.946</td><td>0.860</td><td>0.777</td></tr><tr><td>YOLOv11</td><td>0.983</td><td>0.878</td><td>0.969</td><td>0.971</td><td>0.876</td><td>0.893</td></tr><tr><td>SME-YOLO</td><td>0.984</td><td>0.897</td><td>0.986</td><td>0.992</td><td>0.928</td><td>0.913</td></tr></table>",
+                "table_type": "simple_table",
+                "table_nest_level": 1
+            },
+            "bbox": [
+                166,
+                382,
+                826,
+                483
+            ]
+        },
+        {
+            "type": "image",
+            "content": {
+                "image_source": {
+                    "path": "images/e8150ab5481b30ad3139ad0ae10386c259b0877ed1c9d7972f24505a82c85a87.jpg"
+                },
+                "content": "",
+                "image_caption": [
+                    {
+                        "type": "text",
+                        "content": "Figure 7: Comparison of mAP@0.5 with state-of-the-art models on the six defect types. "
+                    }
+                ],
+                "image_footnote": []
+            },
+            "bbox": [
+                192,
+                510,
+                808,
+                808
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "As shown in Table ??, the SME-YOLO model exhibits overall superior performance. SME-YOLO achieves the highest mAP@0.5 (0.950), mAP@0.95 (0.480), Precision (0.970), and Recall (0.910) among all models. Compared to YOLOv11, these represent increases of 2.2%, 0.2%, 4%, and 1.8%, respectively. To further validate the effectiveness and superiority of the model, this study applied the aforementioned models to randomly selected PCB surface defect images. The results are shown in Figure 8. Compared to other models, SME-YOLO provides more accurate defect region localization and segmentation, with higher confidence. "
+                    }
+                ]
+            },
+            "bbox": [
+                109,
+                854,
+                885,
+                912
+            ]
+        },
+        {
+            "type": "page_header",
+            "content": {
+                "page_header_content": [
+                    {
+                        "type": "text",
+                        "content": "A PREPRINT - JANUARY 19, 2026 "
+                    }
+                ]
+            },
+            "bbox": [
+                648,
+                42,
+                883,
+                56
+            ]
+        },
+        {
+            "type": "page_number",
+            "content": {
+                "page_number_content": [
+                    {
+                        "type": "text",
+                        "content": "10 "
+                    }
+                ]
+            },
+            "bbox": [
+                488,
+                935,
+                508,
+                946
+            ]
+        }
+    ],
+    [
+        {
+            "type": "table",
+            "content": {
+                "image_source": {
+                    "path": "images/6b66ee31f4d8066f68ddce69f9738630914dca8dcb469cf6e60842ae8522960b.jpg"
+                },
+                "table_caption": [
+                    {
+                        "type": "text",
+                        "content": "Table 4: Overall performance comparison of models. "
+                    }
+                ],
+                "table_footnote": [],
+                "html": "<table><tr><td>Model</td><td>P</td><td>R</td><td>mAP@0.5</td><td>mAP@0.5:0.95</td></tr><tr><td>YOLOv5</td><td>0.943</td><td>0.817</td><td>0.885</td><td>0.425</td></tr><tr><td>YOLOv8</td><td>0.951</td><td>0.851</td><td>0.903</td><td>0.438</td></tr><tr><td>YOLOv10</td><td>0.888</td><td>0.801</td><td>0.880</td><td>0.425</td></tr><tr><td>YOLOv11</td><td>0.930</td><td>0.892</td><td>0.928</td><td>0.478</td></tr><tr><td>SME-YOLO</td><td>0.970</td><td>0.910</td><td>0.950</td><td>0.480</td></tr></table>",
+                "table_type": "simple_table",
+                "table_nest_level": 1
+            },
+            "bbox": [
+                279,
+                109,
+                715,
+                210
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": []
+            },
+            "bbox": [
+                111,
+                234,
+                883,
+                263
+            ]
+        },
+        {
+            "type": "image",
+            "content": {
+                "image_source": {
+                    "path": "images/d341c639245cc15ef215e395bb3327eed40440f5a3175917a25afb52ff2c244b.jpg"
+                },
+                "content": "Missing hole\nMouse bite\nOpen circuit\nShort\nSpur\nSpurious copper\nYOLOv5\nMissing hole 0.85\nMouse bite 0.80\nShort 0.79\nSpur 0.79\nYOLOv8\nMissing hole 0.75\nMouse bite 0.64\nOpen circuit 0.89\nShort 0.73\nSpurious copper 0.76\nYOLOv10\nMissing hole 0.82\nMouse bite 0.62\nOpen circuit 0.65\nShort 0.70\nSpur 0.77\nYOLOv11\nMissing hole 0.53\nMouse bite 0.76\nOpen circuit 0.64\nShort 0.76\nSpur 0.73\nSME-YOLO\nMissing hole 0.86\nMouse bite 0.85\nOpen circuit 0.84\nShort 0.86\nSpur 0.85\nSpurious copper 0.83",
+                "image_caption": [
+                    {
+                        "type": "text",
+                        "content": "Figure 8: Result Test Diagram for Ablation Experiments. "
+                    }
+                ],
+                "image_footnote": []
+            },
+            "sub_type": "text_image",
+            "bbox": [
+                189,
+                276,
+                808,
+                664
+            ]
+        },
+        {
+            "type": "title",
+            "content": {
+                "title_content": [
+                    {
+                        "type": "text",
+                        "content": "4.6 Ablation Study "
+                    }
+                ],
+                "level": 1
+            },
+            "bbox": [
+                112,
+                719,
+                261,
+                734
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "To verify the contributions of the three improved modules—NWDLoss, EUCB, and MSFA—to the model’s performance, this study conducted an ablation experiment on SME-YOLO. The results are presented in Table 5. When only the loss function on the baseline YOLOv11 was optimized to NWDLoss, mAP@0.5 improved from 0.928 to 0.939. This improvement is attributed to NWDLoss’s greater robustness to small object boundary deviations compared to traditional IoU-based losses. It provides more stable gradients and more effective regression supervision when tiny objects are present, where even slight localization errors can cause IoU to fluctuate significantly, thereby enhancing the localization and detection of small defects. Upon introducing the EUCB upsampling module, mAP@0.5 further increased to 0.946 (an improvement of 0.7%). This is because EUCB, through more effective feature upsampling and detail recovery, enhances the fidelity of edge and texture information in high-resolution features, improving multi-scale feature fusion quality. Consequently, it leads to a more comprehensive representation of tiny and weakly textured defects. With the additional integration of the MSFA attention module, the model achieved optimal performance in P, R, and mAP metrics (mAP@0.5 increased to 0.950, and mAP@0.5:0.95 to 0.480). MSFA adaptively emphasizes critical defect-related regions and scale information within multi-scale features, enhancing feature selectivity and cross-scale fusion efficiency. This results in a further gain in overall performance by reducing false positives while improving recall. Overall, the three improvements exhibit good complementarity, enabling the model to achieve superior detection results while maintaining low computational overhead. "
+                    }
+                ]
+            },
+            "bbox": [
+                109,
+                744,
+                885,
+                912
+            ]
+        },
+        {
+            "type": "page_header",
+            "content": {
+                "page_header_content": [
+                    {
+                        "type": "text",
+                        "content": "A PREPRINT - JANUARY 19, 2026 "
+                    }
+                ]
+            },
+            "bbox": [
+                648,
+                42,
+                883,
+                56
+            ]
+        },
+        {
+            "type": "page_number",
+            "content": {
+                "page_number_content": [
+                    {
+                        "type": "text",
+                        "content": "11 "
+                    }
+                ]
+            },
+            "bbox": [
+                488,
+                935,
+                506,
+                946
+            ]
+        }
+    ],
+    [
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": []
+            },
+            "bbox": [
+                109,
+                90,
+                883,
+                148
+            ]
+        },
+        {
+            "type": "table",
+            "content": {
+                "image_source": {
+                    "path": "images/0d3c1e84976f0f1836fa712c2dac560e39e216da9d0237404eec2489be694c58.jpg"
+                },
+                "table_caption": [
+                    {
+                        "type": "text",
+                        "content": "Table 5: Ablation study of SME-YOLO for the contribution of improved modules. "
+                    }
+                ],
+                "table_footnote": [],
+                "html": "<table><tr><td>Model</td><td>P</td><td>R</td><td>mAP@0.5</td><td>mAP@0.5:0.95</td><td>GFLOPs</td></tr><tr><td>YOLOv11</td><td>0.930</td><td>0.892</td><td>0.928</td><td>0.478</td><td>6.3</td></tr><tr><td>+NWDLoss</td><td>0.955</td><td>0.902</td><td>0.939</td><td>0.478</td><td>6.3</td></tr><tr><td>+NWDLoss+EUCB</td><td>0.962</td><td>0.907</td><td>0.946</td><td>0.478</td><td>7.3</td></tr><tr><td>+NWDLoss+EUCB+MSFA</td><td>0.970</td><td>0.910</td><td>0.950</td><td>0.480</td><td>7.1</td></tr></table>",
+                "table_type": "simple_table",
+                "table_nest_level": 1
+            },
+            "bbox": [
+                189,
+                181,
+                803,
+                270
+            ]
+        },
+        {
+            "type": "title",
+            "content": {
+                "title_content": [
+                    {
+                        "type": "text",
+                        "content": "5 Conclusion "
+                    }
+                ],
+                "level": 1
+            },
+            "bbox": [
+                112,
+                305,
+                240,
+                321
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "This study proposes SME-YOLO, a real-time object detector specifically designed for extremely tiny PCB surface defects. The introduced NWDLoss effectively mitigates the sensitivity of IoU to positional deviations in tiny objects. Subsequently, this study proposes the Multi-Scale Focused Attention (MSFA) module. By locking onto the main distribution scales of defects, MSFA effectively suppresses interference from irrelevant background noise. While ensuring lightweight design, it significantly enhances the model’s ability to aggregate and represent multi-scale defect features. Finally, this paper introduces EUCB to replace the original upsampling module, using multi-scale convolutions to gradually recover edge and texture details of tiny objects. Compared to current popular PCB defect detection models, the proposed SME-YOLO demonstrates superior performance. "
+                    }
+                ]
+            },
+            "bbox": [
+                109,
+                335,
+                883,
+                449
+            ]
+        },
+        {
+            "type": "paragraph",
+            "content": {
+                "paragraph_content": [
+                    {
+                        "type": "text",
+                        "content": "However, this study still has certain limitations. The experiments were solely validated on the PKU-PCB dataset, which has a relatively limited number of defect categories and sample scale. The model’s generalization ability to larger-scale industrial datasets with more defect types requires further validation. Furthermore, although SME-YOLO achieved good performance on datasets with sufficient lighting, it was not systematically tested under more complex backgrounds and harsher imaging conditions, such as strong reflections, high dynamic lighting, or oil and dust contamination. Future research will focus on collecting data from real production lines covering more board types, more defect categories, and more working conditions to systematically evaluate the model’s generalization ability. Concurrently, efforts will be made to further improve robustness and deployment usability in complex backgrounds, for instance, by introducing more targeted hard sample mining and data augmentation strategies. "
+                    }
+                ]
+            },
+            "bbox": [
+                109,
+                454,
+                883,
+                580
+            ]
+        },
+        {
+            "type": "title",
+            "content": {
+                "title_content": [
+                    {
+                        "type": "text",
+                        "content": "References "
+                    }
+                ],
+                "level": 1
+            },
+            "bbox": [
+                112,
+                599,
+                209,
+                616
+            ]
+        },
+        {
+            "type": "list",
+            "content": {
+                "list_type": "reference_list",
+                "list_items": [
+                    {
+                        "item_type": "text",
+                        "item_content": [
+                            {
+                                "type": "text",
+                                "content": "[1] Y. Gao, Z. Li, Y. Wang, and S. Zhu. A novel yolov5_es based on lightweight small object detection head for pcb surface defect detection. Scientific Reports, 14(1):23650, October 2024. "
+                            }
+                        ]
+                    },
+                    {
+                        "item_type": "text",
+                        "item_content": [
+                            {
+                                "type": "text",
+                                "content": "[2] Yesong Wang, Binbin Wu, Lihua Zhang, Zhenyao Wang, Junwei Liu, Junjun Dong, and Jing Shi. Enhanced pcb defect detection via hsa-rtdetr on rt-detr. Scientific Reports, 15(1):31783, August 2025. "
+                            }
+                        ]
+                    },
+                    {
+                        "item_type": "text",
+                        "item_content": [
+                            {
+                                "type": "text",
+                                "content": "[3] F. Yi, A. S. A. Mohamed, M. H. M. Noor, F. Che Ani, and Z. E. Zolkefli. Yolov8-dee: a high-precision model for printed circuit board defect detection. PeerJ Computer Science, 10:e2548, 2024. "
+                            }
+                        ]
+                    },
+                    {
+                        "item_type": "text",
+                        "item_content": [
+                            {
+                                "type": "text",
+                                "content": "[4] A. Niaz, M. Umraiz, S. Soomro, and K. N. Choi. Vision transformer and mamba-attention fusion for high-precision pcb defect detection. PLOS ONE, 20(9):e0331175, 2025. "
+                            }
+                        ]
+                    },
+                    {
+                        "item_type": "text",
+                        "item_content": [
+                            {
+                                "type": "text",
+                                "content": "[5] J. Kim, J. Ko, H. Choi, and H. Kim. Printed circuit board defect detection using deep learning via a skip-connected convolutional autoencoder. Sensors, 21(15):4968, July 2021. "
+                            }
+                        ]
+                    },
+                    {
+                        "item_type": "text",
+                        "item_content": [
+                            {
+                                "type": "text",
+                                "content": "[6] X. Shen, Y. Xing, J. Lu, and F. Yu. Detection of surface defect on flexible printed circuit via guided box improvement in ga-faster-rcnn network. PLOS ONE, 18(12):e0295400, 2023. "
+                            }
+                        ]
+                    },
+                    {
+                        "item_type": "text",
+                        "item_content": [
+                            {
+                                "type": "text",
+                                "content": "[7] Shengping Lv, Bin Ouyang, Zhihua Deng, Tairan Liang, Shixin Jiang, Kaibin Zhang, Jianyu Chen, and Zhuohui Li. A dataset for deep learning based detection of printed circuit board surface defect. Scientific Data, 11(1):811, July 2024. "
+                            }
+                        ]
+                    },
+                    {
+                        "item_type": "text",
+                        "item_content": [
+                            {
+                                "type": "text",
+                                "content": "[8] G. Xiao, S. Hou, and H. Zhou. Pcb defect detection algorithm based on cdi-yolo. Scientific Reports, 14(1):7351, March 2024. "
+                            }
+                        ]
+                    }
+                ]
+            },
+            "bbox": [
+                114,
+                627,
+                890,
+                914
+            ]
+        },
+        {
+            "type": "page_header",
+            "content": {
+                "page_header_content": [
+                    {
+                        "type": "text",
+                        "content": "A PREPRINT - JANUARY 19, 2026 "
+                    }
+                ]
+            },
+            "bbox": [
+                648,
+                42,
+                883,
+                56
+            ]
+        },
+        {
+            "type": "page_number",
+            "content": {
+                "page_number_content": [
+                    {
+                        "type": "text",
+                        "content": "12 "
+                    }
+                ]
+            },
+            "bbox": [
+                488,
+                935,
+                508,
+                946
+            ]
+        }
+    ],
+    [
+        {
+            "type": "list",
+            "content": {
+                "list_type": "reference_list",
+                "list_items": [
+                    {
+                        "item_type": "text",
+                        "item_content": [
+                            {
+                                "type": "text",
+                                "content": "[9] R. Sha, Z. Zhang, X. Cui, and Q. Mu. A lightweight cross-scale feature fusion model based on yolov8 for defect detection in sewer pipeline. PLOS ONE, 20(8):e0330677, 2025. "
+                            }
+                        ]
+                    },
+                    {
+                        "item_type": "text",
+                        "item_content": [
+                            {
+                                "type": "text",
+                                "content": "[10] Q. Zhao, S. Liu, S. Zhang, and B. Wang. Campus risk detection using the s-yolov10-sic network and a selfcalibrated illumination algorithm. Sci Rep, 15(1):24209, Jul 2025. "
+                            }
+                        ]
+                    },
+                    {
+                        "item_type": "text",
+                        "item_content": [
+                            {
+                                "type": "text",
+                                "content": "[11] M. Zhang, Y. Hu, B. Xu, L. Luo, and S. Wang. Dsf-yolo for weld defect detection in x-ray images with dynamic staged fusion. Scientific Reports, 15(1):23305, July 2025. "
+                            }
+                        ]
+                    },
+                    {
+                        "item_type": "text",
+                        "item_content": [
+                            {
+                                "type": "text",
+                                "content": "[12] J. Wang, C. Xu, W. Yang, and L. Yu. A normalized gaussian wasserstein distance for tiny object detection. arXiv, June 2022. "
+                            }
+                        ]
+                    },
+                    {
+                        "item_type": "text",
+                        "item_content": [
+                            {
+                                "type": "text",
+                                "content": "[13] M. M. Rahman, M. Munir, and R. Marculescu. Emcad: Efficient multi-scale convolutional attention decoding for medical image segmentation. arXiv, May 2024. "
+                            }
+                        ]
+                    },
+                    {
+                        "item_type": "text",
+                        "item_content": [
+                            {
+                                "type": "text",
+                                "content": "[14] Intelligent Robot Open Lab, Peking University Shenzhen Graduate School. Pku-market-pcb dataset. Shenzhen, China. Accessed: 2024-11-15. "
+                            }
+                        ]
+                    },
+                    {
+                        "item_type": "text",
+                        "item_content": [
+                            {
+                                "type": "text",
+                                "content": "[15] A.-A. I. M. Hassanin, F. E. Abd El-Samie, and G. M. El Banby. A real-time approach for automatic defect detection from pcbs based on surf features and morphological operations. Multimedia Tools and Applications, 78(24):34437–34457, December 2019. "
+                            }
+                        ]
+                    },
+                    {
+                        "item_type": "text",
+                        "item_content": [
+                            {
+                                "type": "text",
+                                "content": "[16] Yuanpei Chang, Ying Xue, Yu Zhang, Jingguo Sun, Zhangyuan Ji, Hewei Li, Teng Wang, and Jiancun Zuo. Pcb defect detection based on pso-optimized threshold segmentation and surf features. Signal, Image and Video Processing, 18(5):4327–4336, July 2024. "
+                            }
+                        ]
+                    },
+                    {
+                        "item_type": "text",
+                        "item_content": [
+                            {
+                                "type": "text",
+                                "content": "[17] C. Cortes and V. Vapnik. Support-vector networks. Machine Learning, 20(3):273–297, September 1995. "
+                            }
+                        ]
+                    },
+                    {
+                        "item_type": "text",
+                        "item_content": [
+                            {
+                                "type": "text",
+                                "content": "[18] L. Breiman. Random forests. Machine Learning, 45(1):5–32, October 2001. "
+                            }
+                        ]
+                    },
+                    {
+                        "item_type": "text",
+                        "item_content": [
+                            {
+                                "type": "text",
+                                "content": "[19] Y. Freund and R. E. Schapire. A decision-theoretic generalization of on-line learning and an application to boosting. Journal of Computer and System Sciences, 55(1):119–139, August 1997. "
+                            }
+                        ]
+                    },
+                    {
+                        "item_type": "text",
+                        "item_content": [
+                            {
+                                "type": "text",
+                                "content": "[20] Wei Zhang, Yi Lu, Tao Chen, and Jingwei Li. A random forest algorithm for pcb smd defect detection. IEEE Transactions on Components, Packaging and Manufacturing Technology, 15(5):1135–1142, May 2025. "
+                            }
+                        ]
+                    },
+                    {
+                        "item_type": "text",
+                        "item_content": [
+                            {
+                                "type": "text",
+                                "content": "[21] Naifu Yao, Yongqiang Zhao, Seong G. Kong, and Yang Guo. Pcb defect detection with self-supervised learning of local image patches. Measurement, 222:113611, 2023. "
+                            }
+                        ]
+                    },
+                    {
+                        "item_type": "text",
+                        "item_content": [
+                            {
+                                "type": "text",
+                                "content": "[22] R. Girshick. Fast r-cnn. arXiv, September 2015. "
+                            }
+                        ]
+                    },
+                    {
+                        "item_type": "text",
+                        "item_content": [
+                            {
+                                "type": "text",
+                                "content": "[23] S. Ren, K. He, R. Girshick, and J. Sun. Faster r-cnn: Towards real-time object detection with region proposal networks. arXiv, January 2016. "
+                            }
+                        ]
+                    },
+                    {
+                        "item_type": "text",
+                        "item_content": [
+                            {
+                                "type": "text",
+                                "content": "[24] K. He, G. Gkioxari, P. Dollár, and R. Girshick. Mask r-cnn. arXiv, January 2018. "
+                            }
+                        ]
+                    },
+                    {
+                        "item_type": "text",
+                        "item_content": [
+                            {
+                                "type": "text",
+                                "content": "[25] Yulong Liu, Hao Wu, Youzhi Xu, Xiaoming Liu, and Xiujuan Yu. Automatic pcb sample generation and defect detection based on controlnet and swin transformer. Sensors, 24(11):3473, 2024. "
+                            }
+                        ]
+                    },
+                    {
+                        "item_type": "text",
+                        "item_content": [
+                            {
+                                "type": "text",
+                                "content": "[26] Gianmauro Fontana, Maurizio Calabrese, Leonardo Agnusdei, Gabriele Papadia, and Antonio Del Prete. Soldef_ai: An open source pcb dataset for mask r-cnn defect detection in soldering processes of electronic components. Journal of Manufacturing and Materials Processing, 8(3):117, 2024. "
+                            }
+                        ]
+                    },
+                    {
+                        "item_type": "text",
+                        "item_content": [
+                            {
+                                "type": "text",
+                                "content": "[27] Wei Liu, Dragomir Anguelov, Dumitru Erhan, Christian Szegedy, Scott Reed, Cheng-Yang Fu, and Alexander C. Berg. Ssd: Single shot multibox detector. In Computer Vision – ECCV 2016, volume 9905, pages 21–37, 2016. "
+                            }
+                        ]
+                    },
+                    {
+                        "item_type": "text",
+                        "item_content": [
+                            {
+                                "type": "text",
+                                "content": "[28] J. Redmon, S. Divvala, R. Girshick, and A. Farhadi. You only look once: Unified, real-time object detection. arXiv, May 2016. "
+                            }
+                        ]
+                    },
+                    {
+                        "item_type": "text",
+                        "item_content": [
+                            {
+                                "type": "text",
+                                "content": "[29] Yusen Wan, Liang Gao, Xinyu Li, and Yiping Gao. Semi-supervised defect detection method with data-expanding strategy for pcb quality inspection. Sensors, 22(20):7971, 2022. "
+                            }
+                        ]
+                    },
+                    {
+                        "item_type": "text",
+                        "item_content": [
+                            {
+                                "type": "text",
+                                "content": "[30] Wei Shi, Zhisheng Lu, Wei Wu, and Hong Liu. Single-shot detector with enriched semantics for pcb tiny defect detection. The Journal of Engineering, 2020(13):366–372, 2020. "
+                            }
+                        ]
+                    },
+                    {
+                        "item_type": "text",
+                        "item_content": [
+                            {
+                                "type": "text",
+                                "content": "[31] C.-Y. Wang, A. Bochkovskiy, and H.-Y. M. Liao. Yolov7: Trainable bag-of-freebies sets new state-of-the-art for real-time object detectors. In 2023 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR), pages 7464–7475, Vancouver, BC, Canada, June 2023. IEEE. "
+                            }
+                        ]
+                    },
+                    {
+                        "item_type": "text",
+                        "item_content": [
+                            {
+                                "type": "text",
+                                "content": "[32] Mengqi Lei, Siqi Li, Yihong Wu, Han Hu, You Zhou, Xinhu Zheng, Guiguang Ding, Shaoyi Du, Zongze Wu, and Yue Gao. Yolov13: Real-time object detection with hypergraph-enhanced adaptive visual perception. arXiv, September 2025. "
+                            }
+                        ]
+                    },
+                    {
+                        "item_type": "text",
+                        "item_content": [
+                            {
+                                "type": "text",
+                                "content": "[33] Minghao Yuan, Yongbing Zhou, Xiaoyu Ren, Hui Zhi, Jian Zhang, and Haojie Chen. Yolo-hmc: An improved method for pcb surface defect detection. IEEE Transactions on Instrumentation and Measurement, 73:1–11, 2024. "
+                            }
+                        ]
+                    }
+                ]
+            },
+            "bbox": [
+                107,
+                87,
+                890,
+                914
+            ]
+        },
+        {
+            "type": "page_header",
+            "content": {
+                "page_header_content": [
+                    {
+                        "type": "text",
+                        "content": "A PREPRINT - JANUARY 19, 2026 "
+                    }
+                ]
+            },
+            "bbox": [
+                648,
+                42,
+                883,
+                56
+            ]
+        },
+        {
+            "type": "page_number",
+            "content": {
+                "page_number_content": [
+                    {
+                        "type": "text",
+                        "content": "13 "
+                    }
+                ]
+            },
+            "bbox": [
+                488,
+                935,
+                506,
+                946
+            ]
+        }
+    ],
+    [
+        {
+            "type": "list",
+            "content": {
+                "list_type": "reference_list",
+                "list_items": [
+                    {
+                        "item_type": "text",
+                        "item_content": [
+                            {
+                                "type": "text",
+                                "content": "[34] D. Li, F. Bai, S. Li, B. Liu, and L. He. El-pcbnet: An efficient and lightweight network for pcb defect detection. Measurement, 253:117719, September 2025. "
+                            }
+                        ]
+                    },
+                    {
+                        "item_type": "text",
+                        "item_content": [
+                            {
+                                "type": "text",
+                                "content": "[35] G. Li, Y. Gan, W. Zhang, and H. Che. Gs-yolo: A lightweight and high-performance method for pcb surface defect detection. Expert Systems with Applications, 303:130583, March 2026. "
+                            }
+                        ]
+                    },
+                    {
+                        "item_type": "text",
+                        "item_content": [
+                            {
+                                "type": "text",
+                                "content": "[36] Wen Zhou, Changyi Li, Zhiwei Ye, Qiyi He, Zhe Ming, Jingliang Chen, Fang Wan, and Zhenhua Xiao. An efficient tiny defect detection method for pcb with improved yolo through a compression training strategy. IEEE Transactions on Instrumentation and Measurement, 73:1–14, 2024. "
+                            }
+                        ]
+                    },
+                    {
+                        "item_type": "text",
+                        "item_content": [
+                            {
+                                "type": "text",
+                                "content": "[37] C. Mo, Z. Hu, J. Wang, and X. Xiao. Sgt-yolo: A lightweight method for pcb defect detection. IEEE Transactions on Instrumentation and Measurement, 74:1–11, 2025. "
+                            }
+                        ]
+                    },
+                    {
+                        "item_type": "text",
+                        "item_content": [
+                            {
+                                "type": "text",
+                                "content": "[38] Xiaoyao He and Mingyang Xie. Abf-yolo: A fine-grained pcb defect detection framework integrating axial attention and bidirectional feature fusion. IEEE Transactions on Consumer Electronics, 71(3):8562–8570, 2025. "
+                            }
+                        ]
+                    }
+                ]
+            },
+            "bbox": [
+                107,
+                85,
+                892,
+                268
+            ]
+        },
+        {
+            "type": "page_header",
+            "content": {
+                "page_header_content": [
+                    {
+                        "type": "text",
+                        "content": "A PREPRINT - JANUARY 19, 2026 "
+                    }
+                ]
+            },
+            "bbox": [
+                648,
+                42,
+                883,
+                56
+            ]
+        },
+        {
+            "type": "page_number",
+            "content": {
+                "page_number_content": []
+            },
+            "bbox": [
+                490,
+                935,
+                506,
+                946
+            ]
+        }
+    ]
+]

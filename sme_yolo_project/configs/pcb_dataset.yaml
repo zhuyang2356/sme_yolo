@@ -1,0 +1,16 @@
+# PKU-Market-PCB Dataset Configuration for YOLO
+# Dataset for PCB surface defect detection
+
+path: /media/zhuyang/E/proj2/yolov11/sme_yolo_project/dataset
+train: images/train
+val: images/val
+test: images/test
+
+nc: 6
+names:
+  0: missing_hole
+  1: mouse_bite
+  2: open_circuit
+  3: short
+  4: spur
+  5: spurious_copper

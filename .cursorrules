@@ -1,0 +1,36 @@
+# Conda 环境配置规则（针对 当前项目）
+##重要：
+所有涉及到命令行的操作，不使用cursor的shell，使用系统的terminal。
+
+## 重要：Conda 安装路径
+Conda 安装在：/media/zhuyang/E/ana
+所有 conda 相关命令必须使用这个路径。
+
+## 环境激活方式
+Cursor 的 Shell 是非交互式 Shell，不会自动加载 conda。所以不使用cusror的shell,使用ubuntu自带的terminal.
+执行任何需要 conda 环境的命令前，必须遵循以下格式：
+
+### 标准命令模板
+source /media/zhuyang/E/ana/etc/profile.d/conda.sh && conda activate yolo11_env && <你的命令>
+
+如果需要python 环境，使用conda activate yolo11_env 来激活环境
+使用python环境的时候，如果有要安装的包，永远从清华源下载，下载格式是 pip install -i https://pypi.tuna.tsinghua.edu.cn/simple
+如果清华源下载不到，使用端口7898来pip install
+如果需要从github克隆项目，使用代理，代理端口是7898
+
+# 数据集路径
+使用coco数据格式
+# hugging face稳定下载方法
+
+# 下载 hfd 工具
+
+wget https://hf-mirror.com/hfd/hfd.sh
+chmod +x hfd.sh
+
+# 设置镜像
+
+export HF_ENDPOINT=https://hf-mirror.com
+
+# 下载模型 (支持断点续传)
+#案例，以下载akiwatanabe/Omni-Weather为例
+./hfd.sh akiwatanabe/Omni-Weather -d /media/zhuyang/E/proj2/OmniWeather/models/Omni-Weather
